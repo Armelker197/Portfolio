@@ -50,6 +50,32 @@ document.addEventListener("DOMContentLoaded", () => {
     sections.forEach((s) => observer.observe(s));
   }
 
+  // --- Page projet : affiche le projet demandé via ?p=identifiant ---
+  const articles = [...document.querySelectorAll("article[data-projet]")];
+  if (articles.length) {
+    const id = new URLSearchParams(location.search).get("p");
+    const actif = articles.find((a) => a.dataset.projet === id);
+
+    if (actif) {
+      actif.hidden = false;
+      const h1 = actif.querySelector("h1");
+      if (h1) document.title = h1.textContent.trim() + " – Armel Kermanac’h";
+      document.querySelectorAll(".other-projects a").forEach((a) => {
+        const lien = new URL(a.href, location.href).searchParams.get("p");
+        if (lien === id) a.setAttribute("aria-current", "page");
+      });
+      // Les ancres (#snake-c1) n’existaient pas encore au chargement : on y va maintenant
+      if (location.hash) {
+        const cible = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+        if (cible) cible.scrollIntoView();
+      }
+    } else {
+      document.title = "Projet introuvable – Armel Kermanac’h";
+      const nf = document.getElementById("introuvable");
+      if (nf) nf.hidden = false;
+    }
+  }
+
   // --- Année du copyright ---
   const year = document.getElementById("year");
   if (year) year.textContent = new Date().getFullYear();
